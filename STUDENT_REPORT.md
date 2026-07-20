@@ -30,7 +30,7 @@ We further declare that this project report has not been submitted to any other 
 
 Signature of Students:
 
-1. _______________________
+1. K.O.Mbosso
    [Student Name 1]
 
 2. _______________________
