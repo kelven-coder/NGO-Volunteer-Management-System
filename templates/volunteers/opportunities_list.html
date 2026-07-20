@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block title %}Volunteer Opportunities - VolunteerHub{% endblock %}
+
+{% block content %}
+<div class="container mt-5 mb-5">
+    <div class="row">
+        <div class="col-lg-3 mb-4">
+            <!-- Filters -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-filter me-2"></i>Filters</h5>
+                </div>
+                <div class="card-body">
+                    <form method="get">
+                        <div class="mb-3">
+                            <label class="form-label">Category</label>
+                            <select name="category" class="form-select">
+                                <option value="">All Categories</option>
+                                <option value="EDUCATION" {% if category == 'EDUCATION' %}selected{% endif %}>Education</option>
+                                <option value="HEALTH" {% if category == 'HEALTH' %}selected{% endif %}>Health</option>
+                                <option value="ENVIRONMENT" {% if category == 'ENVIRONMENT' %}selected{% endif %}>Environment</option>
+                                <option value="COMMUNITY" {% if category == 'COMMUNITY' %}selected{% endif %}>Community Service</option>
+                                <option value="ADMIN" {% if category == 'ADMIN' %}selected{% endif %}>Administrative</option>
+                                <option value="FUNDRAISING" {% if category == 'FUNDRAISING' %}selected{% endif %}>Fundraising</option>
+                                <option value="EVENTS" {% if category == 'EVENTS' %}selected{% endif %}>Events</option>
+                                <option value="OTHER" {% if category == 'OTHER' %}selected{% endif %}>Other</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Search</label>
+                            <input type="text" name="search" class="form-control" placeholder="Search opportunities..." value="{{ search|default:'' }}">
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Apply Filters</button>
+                        <a href="{% url 'opportunities_list' %}" class="btn btn-outline-secondary w-100 mt-2">Clear Filters</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-9">
+            <h2 class="mb-4">Volunteer Opportunities</h2>
+            
+            {% if opportunities %}
+                <div class="row">
+                    {% for opportunity in opportunities %}
+                    <div class="col-md-6 mb-4">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <span class="badge bg-success">{{ opportunity.get_category_display }}</span>
+                                    <span class="badge bg-info">{{ opportunity.volunteers_needed }} needed</span>
+                                </div>
+                                <h5 class="card-title">{{ opportunity.title }}</h5>
+                                <p class="card-text text-muted small">
+                                    <i class="fas fa-map-marker-alt me-1"></i>{{ opportunity.location }}
+                                </p>
+                                <p class="card-text">{{ opportunity.description|truncatewords:25 }}</p>
+                                <div class="mb-3">
+                                    <small class="text-muted">
+                                        <strong>Skills Required:</strong> {{ opportunity.required_skills }}
+                                    </small>
+                                </div>
+                                <div class="mb-3">
+                                    <small class="text-muted">
+                                        <i class="fas fa-calendar me-1"></i>{{ opportunity.start_date|date:"M d, Y" }} - {{ opportunity.end_date|date:"M d, Y" }}
+                                    </small>
+                                </div>
+                                <div class="mb-3">
+                                    <small class="text-muted">
+                                        <i class="fas fa-clock me-1"></i>{{ opportunity.time_commitment }}
+                                    </small>
+                                </div>
+                                <a href="{% url 'opportunity_detail' opportunity.id %}" class="btn btn-primary w-100">View Details</a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="alert alert-info text-center">
+                    <h4>No opportunities found</h4>
+                    <p>Try adjusting your filters or check back later for new opportunities.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ opportunity.title }} - VolunteerHub{% endblock %}
+
+{% block content %}
+<div class="container mt-5 mb-5">
+    <div class="row">
+        <div class="col-lg-8">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'opportunities_list' %}">Opportunities</a></li>
+                    <li class="breadcrumb-item active">{{ opportunity.title }}</li>
+                </ol>
+            </nav>
+            
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <span class="badge bg-success fs-6">{{ opportunity.get_category_display }}</span>
+                        <span class="status-badge status-{{ opportunity.status|lower }}">{{ opportunity.get_status_display }}</span>
+                    </div>
+                    
+                    <h1 class="card-title mb-3">{{ opportunity.title }}</h1>
+                    
+                    <div class="mb-4">
+                        <p class="card-text fs-5">{{ opportunity.description }}</p>
+                    </div>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <p><strong><i class="fas fa-map-marker-alt me-2"></i>Location:</strong> {{ opportunity.location }}</p>
+                            <p><strong><i class="fas fa-calendar me-2"></i>Start Date:</strong> {{ opportunity.start_date|date:"F d, Y" }}</p>
+                            <p><strong><i class="fas fa-calendar-check me-2"></i>End Date:</strong> {{ opportunity.end_date|date:"F d, Y" }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong><i class="fas fa-clock me-2"></i>Time Commitment:</strong> {{ opportunity.time_commitment }}</p>
+                            <p><strong><i class="fas fa-users me-2"></i>Volunteers Needed:</strong> {{ opportunity.volunteers_needed }}</p>
+                            <p><strong><i class="fas fa-file-alt me-2"></i>Applications:</strong> {{ opportunity.applications_count }}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <h5>Required Skills</h5>
+                        <p>{{ opportunity.required_skills }}</p>
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        {% if user.is_authenticated %}
+                            {% if is_applied %}
+                                <button class="btn btn-success" disabled>
+                                    <i class="fas fa-check me-2"></i>Already Applied
+                                </button>
+                            {% else %}
+                                <a href="{% url 'apply_opportunity' opportunity.id %}" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-paper-plane me-2"></i>Apply Now
+                                </a>
+                            {% endif %}
+                        {% else %}
+                            <a href="{% url 'register' %}" class="btn btn-primary btn-lg">
+                                <i class="fas fa-user-plus me-2"></i>Register to Apply
+                            </a>
+                        {% endif %}
+                        <a href="{% url 'opportunities_list' %}" class="btn btn-outline-secondary btn-lg">
+                            <i class="fas fa-arrow-left me-2"></i>Back to Opportunities
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Quick Info</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        <li class="mb-3">
+                            <strong>Category:</strong>
+                            <span class="badge bg-success">{{ opportunity.get_category_display }}</span>
+                        </li>
+                        <li class="mb-3">
+                            <strong>Status:</strong>
+                            <span class="status-badge status-{{ opportunity.status|lower }}">{{ opportunity.get_status_display }}</span>
+                        </li>
+                        <li class="mb-3">
+                            <strong>Location:</strong> {{ opportunity.location }}
+                        </li>
+                        <li class="mb-3">
+                            <strong>Duration:</strong> {{ opportunity.start_date|date:"M d" }} - {{ opportunity.end_date|date:"M d, Y" }}
+                        </li>
+                        <li class="mb-3">
+                            <strong>Time Commitment:</strong> {{ opportunity.time_commitment }}
+                        </li>
+                        <li>
+                            <strong>Volunteers Needed:</strong> {{ opportunity.volunteers_needed }}
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Share This Opportunity</h5>
+                </div>
+                <div class="card-body">
+                    <p class="small text-muted">Know someone who would be perfect for this opportunity? Share it with them!</p>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-outline-primary btn-sm"><i class="fab fa-facebook"></i></button>
+                        <button class="btn btn-outline-info btn-sm"><i class="fab fa-twitter"></i></button>
+                        <button class="btn btn-outline-success btn-sm"><i class="fab fa-whatsapp"></i></button>
+                        <button class="btn btn-outline-secondary btn-sm"><i class="fas fa-link"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

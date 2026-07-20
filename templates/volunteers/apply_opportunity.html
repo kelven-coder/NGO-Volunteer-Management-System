@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}Apply for {{ opportunity.title }} - VolunteerHub{% endblock %}
+
+{% block content %}
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'opportunities_list' %}">Opportunities</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'opportunity_detail' opportunity.id %}">{{ opportunity.title }}</a></li>
+                    <li class="breadcrumb-item active">Apply</li>
+                </ol>
+            </nav>
+            
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0"><i class="fas fa-paper-plane me-2"></i>Apply for {{ opportunity.title }}</h3>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info mb-4">
+                        <h5><i class="fas fa-info-circle me-2"></i>Opportunity Details</h5>
+                        <p><strong>Location:</strong> {{ opportunity.location }}</p>
+                        <p><strong>Dates:</strong> {{ opportunity.start_date|date:"F d, Y" }} - {{ opportunity.end_date|date:"F d, Y" }}</p>
+                        <p><strong>Time Commitment:</strong> {{ opportunity.time_commitment }}</p>
+                        <p><strong>Required Skills:</strong> {{ opportunity.required_skills }}</p>
+                    </div>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-4">
+                            <label for="{{ form.cover_letter.id_for_label }}" class="form-label">Cover Letter *</label>
+                            {{ form.cover_letter }}
+                            <small class="text-muted">Explain why you are interested in this opportunity and how your skills match the requirements.</small>
+                            {% if form.cover_letter.errors %}
+                                <div class="text-danger small">{{ form.cover_letter.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">Submit Application</button>
+                            <a href="{% url 'opportunity_detail' opportunity.id %}" class="btn btn-outline-secondary btn-lg">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

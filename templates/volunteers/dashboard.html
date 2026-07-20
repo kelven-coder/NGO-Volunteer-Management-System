@@ -1,0 +1,192 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - VolunteerHub{% endblock %}
+
+{% block content %}
+<div class="container mt-5 mb-5">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-lg-3 mb-4">
+            <div class="card">
+                <div class="card-body text-center">
+                    {% if volunteer.profile_picture %}
+                        <img src="{{ volunteer.profile_picture.url }}" alt="Profile" class="rounded-circle mb-3" style="width: 120px; height: 120px; object-fit: cover;">
+                    {% else %}
+                        <div class="rounded-circle mb-3 d-flex align-items-center justify-content-center" style="width: 120px; height: 120px; background-color: var(--primary-color); color: white; font-size: 40px;">
+                            {{ volunteer.first_name|first }}{{ volunteer.last_name|first }}
+                        </div>
+                    {% endif %}
+                    <h4>{{ volunteer.full_name }}</h4>
+                    <p class="text-muted">{{ volunteer.city }}, {{ volunteer.country }}</p>
+                    <div class="d-flex justify-content-center gap-2 mb-3">
+                        <span class="badge bg-info">{{ volunteer.get_availability_display }}</span>
+                        <span class="badge bg-success">{{ volunteer.hours_available }} hrs/week</span>
+                    </div>
+                    <a href="{% url 'edit_profile' %}" class="btn btn-sm btn-outline-primary">Edit Profile</a>
+                </div>
+            </div>
+            
+            <div class="card mt-3">
+                <div class="card-body">
+                    <h5 class="card-title">Quick Stats</h5>
+                    <div class="mt-3">
+                        <p class="mb-2"><strong>Total Hours:</strong> {{ total_hours }}</p>
+                        <p class="mb-2"><strong>Applications:</strong> {{ applications.count }}</p>
+                        <p class="mb-2"><strong>Upcoming Shifts:</strong> {{ shifts.count }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="col-lg-9">
+            <!-- Welcome Section -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h2 class="card-title">Welcome back, {{ volunteer.first_name }}!</h2>
+                    <p class="card-text">Thank you for your dedication to volunteering. Here's your overview.</p>
+                </div>
+            </div>
+            
+            <!-- Upcoming Shifts -->
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-calendar-alt me-2"></i>Upcoming Shifts</h5>
+                </div>
+                <div class="card-body">
+                    {% if shifts %}
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Time</th>
+                                        <th>Location</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for shift in shifts %}
+                                    <tr>
+                                        <td>{{ shift.date|date:"M d, Y" }}</td>
+                                        <td>{{ shift.start_time }} - {{ shift.end_time }}</td>
+                                        <td>{{ shift.location }}</td>
+                                        <td><span class="status-badge status-{{ shift.status|lower }}">{{ shift.get_status_display }}</span></td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted">No upcoming shifts scheduled.</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- My Applications -->
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-file-alt me-2"></i>My Applications</h5>
+                    <a href="{% url 'my_applications' %}" class="btn btn-sm btn-outline-primary">View All</a>
+                </div>
+                <div class="card-body">
+                    {% if applications %}
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Opportunity</th>
+                                        <th>Applied</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for application in applications|slice:":5" %}
+                                    <tr>
+                                        <td>{{ application.opportunity.title }}</td>
+                                        <td>{{ application.applied_at|date:"M d, Y" }}</td>
+                                        <td><span class="status-badge status-{{ application.status|lower }}">{{ application.get_status_display }}</span></td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted">You haven't applied to any opportunities yet.</p>
+                        <a href="{% url 'opportunities_list' %}" class="btn btn-primary">Browse Opportunities</a>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Available Opportunities -->
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-briefcase me-2"></i>Recommended Opportunities</h5>
+                    <a href="{% url 'opportunities_list' %}" class="btn btn-sm btn-outline-primary">View All</a>
+                </div>
+                <div class="card-body">
+                    {% if available_opportunities %}
+                        <div class="row">
+                            {% for opportunity in available_opportunities %}
+                            <div class="col-md-6 mb-3">
+                                <div class="card h-100">
+                                    <div class="card-body">
+                                        <span class="badge bg-success mb-2">{{ opportunity.get_category_display }}</span>
+                                        <h6 class="card-title">{{ opportunity.title }}</h6>
+                                        <p class="card-text small text-muted">{{ opportunity.location }}</p>
+                                        <a href="{% url 'opportunity_detail' opportunity.id %}" class="btn btn-sm btn-primary">Apply Now</a>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted">No new opportunities available at the moment.</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Upcoming Trainings -->
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-graduation-cap me-2"></i>Upcoming Trainings</h5>
+                    <a href="{% url 'trainings_list' %}" class="btn btn-sm btn-outline-primary">View All</a>
+                </div>
+                <div class="card-body">
+                    {% if upcoming_trainings %}
+                        <div class="row">
+                            {% for training in upcoming_trainings %}
+                            <div class="col-md-6 mb-3">
+                                <div class="card h-100">
+                                    <div class="card-body">
+                                        <h6 class="card-title">{{ training.title }}</h6>
+                                        <p class="card-text small text-muted">
+                                            <i class="fas fa-calendar me-1"></i>{{ training.date|date:"M d, Y" }}
+                                            <i class="fas fa-clock ms-2 me-1"></i>{{ training.start_time }} - {{ training.end_time }}
+                                        </p>
+                                        <p class="card-text small">{{ training.location }}</p>
+                                        <p class="card-text small"><strong>{{ training.spots_remaining }}</strong> spots remaining</p>
+                                        <a href="{% url 'enroll_training' training.id %}" class="btn btn-sm btn-success">Enroll</a>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted">No upcoming trainings scheduled.</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Submit Impact Report -->
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="fas fa-chart-line me-2"></i>Log Your Impact</h5>
+                    <p class="card-text">Record your volunteer hours and the impact you've made.</p>
+                    <a href="{% url 'submit_impact' %}" class="btn btn-primary">Submit Impact Report</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

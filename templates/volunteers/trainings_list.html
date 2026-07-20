@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}Training Sessions - VolunteerHub{% endblock %}
+
+{% block content %}
+<div class="container mt-5 mb-5">
+    <h2 class="mb-4"><i class="fas fa-graduation-cap me-2"></i>Training Sessions</h2>
+    
+    {% if trainings %}
+        <div class="row">
+            {% for training in trainings %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ training.title }}</h5>
+                        <p class="card-text">{{ training.description|truncatewords:20 }}</p>
+                        <div class="mb-3">
+                            <p class="mb-1 small text-muted">
+                                <i class="fas fa-calendar me-1"></i>{{ training.date|date:"F d, Y" }}
+                            </p>
+                            <p class="mb-1 small text-muted">
+                                <i class="fas fa-clock me-1"></i>{{ training.start_time }} - {{ training.end_time }}
+                            </p>
+                            <p class="mb-1 small text-muted">
+                                <i class="fas fa-map-marker-alt me-1"></i>{{ training.location }}
+                            </p>
+                            <p class="mb-0 small text-muted">
+                                <i class="fas fa-users me-1"></i>{{ training.spots_remaining }} spots remaining
+                            </p>
+                        </div>
+                        {% if user.is_authenticated %}
+                            <a href="{% url 'enroll_training' training.id %}" class="btn btn-primary w-100">Enroll Now</a>
+                        {% else %}
+                            <a href="{% url 'register' %}" class="btn btn-outline-primary w-100">Register to Enroll</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info text-center">
+            <h4>No training sessions scheduled</h4>
+            <p>Check back later for upcoming training opportunities.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
